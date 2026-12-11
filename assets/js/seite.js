@@ -189,15 +189,17 @@
   }
 
   /* ── 5. Hinweis zum Praxisurlaub ───────────────────────────────────────── */
-  // Erscheint bei jedem neuen Besuch der Website, nicht beim Weiterklicken von Seite zu
-  // Seite: Wer von einer Seite dieser Website kommt (Referrer) oder die Seite neu lädt, sieht ihn nicht erneut.
-  // Es wird nichts im Browser gespeichert. Nach dem Urlaub verschwindet er von selbst.
+  // Öffnet sich bei jedem neuen Besuch der Website (egal auf welcher Seite, auch in einem
+  // neuen Tab), nicht beim Weiterklicken von Seite zu Seite: Wer von einer Seite dieser
+  // Website kommt (Referrer), neu lädt oder zurück/vor blättert, sieht ihn nicht erneut.
+  // Über den Knopf unten rechts lässt er sich jederzeit wieder öffnen.
+  // Es wird nichts im Browser gespeichert. Nach dem Urlaub verschwinden Hinweis und Knopf.
   // Neuen Urlaub eintragen: `bis` (erster Tag nach dem Urlaub, mit Zeitzone) und die
   // Texte ändern. Ist `bis` vorbei, passiert nichts.
   var urlaub = {
-    bis: '2026-10-24T00:00:00+02:00',
-    titel: 'Praxisurlaub vom 12. bis 23. Oktober 2026',
-    text: 'In dieser Zeit ist die Praxis geschlossen. Ab Montag, dem 26. Oktober 2026, sind wir wieder für Sie da.',
+    bis: '2027-01-07T00:00:00+01:00',
+    titel: 'Praxisurlaub vom 21. Dezember 2026 bis 6. Januar 2027',
+    text: 'In dieser Zeit ist die Praxis geschlossen. Ab Donnerstag, dem 7. Januar 2027, sind wir wieder für Sie da.',
     vertretung: 'Augenklinik Rendsburg',
     adresse: 'Jungfernstieg 25, 24768 Rendsburg',
     telefon: '04331 / 5 90 20',
@@ -213,13 +215,13 @@
     var refUrl = new URL(ref);
     intern = refUrl.origin === location.origin && refUrl.pathname.indexOf('/entwuerfe/') === -1;
   } catch (fehler) { /* kein Referrer: direkter Aufruf, Lesezeichen oder neuer Tab */ }
-  // Neu laden (F5): Der Hinweis wurde schon gesehen, er erscheint nicht noch einmal.
+  // Neu laden oder Zurück/Vor: Der Hinweis wurde schon gesehen, er erscheint nicht noch einmal.
   try {
     var navigation = performance.getEntriesByType('navigation')[0];
-    if (navigation && navigation.type === 'reload') intern = true;
+    if (navigation && (navigation.type === 'reload' || navigation.type === 'back_forward')) intern = true;
   } catch (fehler) { /* Navigation Timing nicht verfügbar */ }
 
-  if (!urlaubVorbei && !intern && typeof HTMLDialogElement === 'function') {
+  if (!urlaubVorbei && typeof HTMLDialogElement === 'function') {
     var dialog = document.createElement('dialog');
     dialog.className = 'urlaub';
     dialog.setAttribute('aria-labelledby', 'urlaub-titel');
@@ -246,6 +248,17 @@
     dialog.querySelector('button').addEventListener('click', function () { dialog.close(); });
     dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
     document.body.appendChild(dialog);
-    if (typeof dialog.showModal === 'function') dialog.showModal();
+
+    var oeffner = document.createElement('button');
+    oeffner.type = 'button';
+    oeffner.className = 'urlaub-knopf';
+    oeffner.setAttribute('aria-haspopup', 'dialog');
+    oeffner.innerHTML =
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>' +
+      '<span>Praxisurlaub</span>';
+    oeffner.addEventListener('click', function () { dialog.showModal(); });
+    document.body.appendChild(oeffner);
+
+    if (!intern) dialog.showModal();
   }
 })();

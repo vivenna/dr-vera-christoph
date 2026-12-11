@@ -1139,6 +1139,31 @@ main:focus { outline: none; } /* Sprungziel, wird nur programmatisch fokussiert 
 .urlaub__notfall { color: var(--leise); }
 .urlaub .knopf { width: 100%; margin-top: var(--a2); }
 
+/* Knopf unten rechts: öffnet den Urlaubshinweis erneut */
+.urlaub-knopf {
+  position: fixed;
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.65rem 1.15rem;
+  border: 2px solid var(--weiss);
+  border-radius: 999px;
+  background: var(--petrol);
+  color: var(--weiss);
+  font: inherit;
+  font-weight: 600;
+  box-shadow: 0 10px 30px -8px rgba(14, 58, 68, 0.55);
+  cursor: pointer;
+}
+.menue-offen .urlaub-knopf { display: none; }
+/* Platz am Seitenende, damit der Knopf nichts in der Fußzeile verdeckt */
+body:has(.urlaub-knopf) .fuss { padding-bottom: 5rem; }
+@media print { .urlaub-knopf { display: none; } }
+
 /* ── Akutsprechstunde unter den Sprechzeiten ── */
 .zeiten__akut { margin: var(--a2) 0 0; padding: var(--a1) var(--a2); background: var(--wasser-hell); border-radius: var(--radius); color: var(--tief); }
 .zeiten--gross + .zeiten__akut { font-size: var(--fs-gross); margin-top: var(--a3); }
